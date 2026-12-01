@@ -1,93 +1,60 @@
-import { useMemo, useReducer, useState } from "react";
+import { useState, useReducer } from "react";
 import TaskForm from "./components/TaskForm";
 import TaskList from "./components/TaskList";
 import TaskSummary from "./components/TaskSummary";
 import "./App.css";
 
-const initialTasks = [
-  {
-    id: 1,
-    title: "Complete React assignment",
-    priority: "High",
-    completed: false
-  },
-  {
-    id: 2,
-    title: "Revise component communication",
-    priority: "Medium",
-    completed: true
-  }
-];
-
-function taskReducer(state, action) {
+function reducer(tasks, action) {
   switch (action.type) {
     case "add":
-      return [
-        ...state,
-        { ...action.task, completed: false }
-      ];
+      return [...tasks, action.task];
 
     case "toggle":
-      return state.map(t =>
+      return tasks.map(t =>
         t.id === action.id
-          ? { ...t, completed: !t.completed }
-          : t
+          ? { ...t, completed: !t.completed } : t
       );
 
     case "delete":
-      return state.filter(t => t.id !== action.id);
+      return tasks.filter(t => t.id !== action.id);
 
     default:
-      return state;
+      return tasks;
   }
 }
 
 export default function App() {
-  const [tasks, dispatch] = useReducer(
-    taskReducer, initialTasks
-  );
-
+  const [tasks, dispatch] = useReducer(reducer, []);
   const [filter, setFilter] = useState("All");
 
-  const visibleTasks = useMemo(() =>
-    tasks.filter(task =>
-      filter === "All" ||
-      (filter === "Completed"
-        ? task.completed
-        : !task.completed)
-    ), [tasks, filter]
+  function addTask(task) {
+    dispatch({
+      type: "add",
+      task: { ...task, id: Date.now(), completed: false }
+    });
+  }
+
+  const visible = tasks.filter(t =>
+    filter === "All" ||
+    (filter === "Completed" ? t.completed : !t.completed)
   );
 
   return (
-    <main className="container">
-      <h1>Task Manager</h1>
+    <div className="container">
+      <h1>My Task Manager</h1>
 
-      <TaskForm onAddTask={task =>
-        dispatch({
-          type: "add",
-          task: { ...task, id: Date.now() }
-        })
-      } />
+      <TaskForm onAddTask={addTask} />
 
       <TaskSummary tasks={tasks} />
 
-      <nav aria-label="Task filters">
-        {["All", "Pending", "Completed"].map(item => (
-          <button
-            key={item}
-            onClick={() => setFilter(item)}
-            aria-pressed={filter === item}
-          >
-            {item}
-          </button>
-        ))}
-      </nav>
+      <button onClick={() => setFilter("All")}>All</button>
+      <button onClick={() => setFilter("Pending")}>Pending</button>
+      <button onClick={() => setFilter("Completed")}>Completed</button>
 
-      <TaskList
-        tasks={visibleTasks}
+      <TaskList tasks={visible}
         onToggle={id => dispatch({ type: "toggle", id })}
         onDelete={id => dispatch({ type: "delete", id })}
       />
-    </main>
+    </div>
   );
 }

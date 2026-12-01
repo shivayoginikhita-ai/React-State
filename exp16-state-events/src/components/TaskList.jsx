@@ -1,24 +1,17 @@
 export default function TaskList({ tasks, onToggle, onDelete }) {
-  if (tasks.length === 0)
-    return <p>No tasks match this filter.</p>;
-
   return (
-    <ul className="task-list">
-      {tasks.map((task) => (
-        <li key={task.id}>
-          <label>
-            <input
-              type="checkbox"
-              checked={task.completed}
-              onChange={() => onToggle(task.id)}
-            />
+    <ul>
+      {tasks.map(t => (
+        <li key={t.id}>
+          <input type="checkbox"
+            checked={t.completed}
+            onChange={() => onToggle(t.id)} />
 
-            <span className={task.completed ? "done" : ""}>
-              {task.title} ({task.priority})
-            </span>
-          </label>
+          <span className={t.completed ? "done" : ""}>
+            {t.title} - {t.priority}
+          </span>
 
-          <button onClick={() => onDelete(task.id)}>
+          <button onClick={() => onDelete(t.id)}>
             Delete
           </button>
         </li>

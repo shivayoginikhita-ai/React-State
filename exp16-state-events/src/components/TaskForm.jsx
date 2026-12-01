@@ -4,38 +4,28 @@ export default function TaskForm({ onAddTask }) {
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState("Medium");
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!title.trim()) return;
 
-    const cleanTitle = title.trim();
-
-    if (!cleanTitle) return;
-
-    onAddTask({ title: cleanTitle, priority });
-
+    onAddTask({ title, priority });
     setTitle("");
-    setPriority("Medium");
   }
 
   return (
-    <form onSubmit={handleSubmit} className="task-form">
-      <input
+    <form onSubmit={handleSubmit}>
+      <input placeholder="Enter task"
         value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        placeholder="Enter a task"
-        aria-label="Task title"
-      />
+        onChange={e => setTitle(e.target.value)} />
 
-      <select
-        value={priority}
-        onChange={(event) => setPriority(event.target.value)}
-      >
+      <select value={priority}
+        onChange={e => setPriority(e.target.value)}>
         <option>Low</option>
         <option>Medium</option>
         <option>High</option>
       </select>
 
-      <button type="submit">Add Task</button>
+      <button>Add Task</button>
     </form>
   );
 }

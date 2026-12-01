@@ -1,15 +1,11 @@
 export default function TaskSummary({ tasks }) {
-  const completed = tasks.filter(
-    (task) => task.completed
-  ).length;
-
-  const pending = tasks.length - completed;
+  const completed = tasks.filter(t => t.completed).length;
 
   return (
-    <section className="summary">
-      <span>Total: {tasks.length}</span>
-      <span>Pending: {pending}</span>
-      <span>Completed: {completed}</span>
-    </section>
+    <p>
+      Total: {tasks.length} |
+      Pending: {tasks.length - completed} |
+      Completed: {completed}
+    </p>
   );
 }
